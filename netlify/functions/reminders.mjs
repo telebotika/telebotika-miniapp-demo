@@ -16,12 +16,12 @@ async function sendReminder(botToken, bk, type) {
     timeZone: MASTER_TIME_ZONE, day: "numeric", month: "long",
     hour: "2-digit", minute: "2-digit", hourCycle: "h23",
   }).format(new Date(bk.starts_at));
-  const lead = type === "24h" ? "??????" : "???????";
+  const lead = type === "24h" ? "завтра" : "сегодня";
   const price = new Intl.NumberFormat("ru-RU", { useGrouping: false }).format(Number(bk.service_price));
   const text =
-    "???????????\n" +
-    `${lead}, ${when} - ? ??? "${bk.service_name}" (${price} ???.).\n` +
-    "???????? ??? ????????? - ? ??????????, ?????? \"??? ??????\".";
+    `⏰ Напоминание\n` +
+    `${lead}, ${when} — у вас «${bk.service_name}» (${price} ₽).\n` +
+    `Отменить или перенести — в приложении, кнопка «Мои записи».`;
   try {
     const r = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
@@ -104,11 +104,11 @@ const runReminders = async () => {
         } else {
           await pool.query(
             `UPDATE reminder_log
-             SET status=$3, attempts=attempts+1, last_error=$4,
-                 sent_at=CASE WHEN $3='sent' THEN NOW() ELSE sent_at END,
+             SET status=$2, attempts=attempts+1, last_error=$3,
+                 sent_at=CASE WHEN $2='sent' THEN NOW() ELSE sent_at END,
                  updated_at=NOW()
              WHERE id=$1`,
-            [row.id, bk.booking_id, ok ? "sent" : "failed",
+            [row.id, ok ? "sent" : "failed",
              ok ? null : "telegram send failed"]
           );
           ok ? retried++ : failedNow++;

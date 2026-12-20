@@ -2,6 +2,13 @@ import { Router } from "express";
 import pg from "pg";
 import { validateInitData } from "../utils/telegram-auth.js";
 import { askAssistant } from "../utils/ai-provider.js";
+import {
+  createDemoBooking,
+  demoServices,
+  demoWorkingHours,
+  getDemoBookings,
+  getDemoSlots,
+} from "../utils/demo-data.js";
 
 const router = Router();
 const { Pool } = pg;
@@ -263,10 +270,6 @@ function validateOptionalInitDataHeader(request, response) {
   return true;
 }
 
-router.get("/", (_request, response) => {
-  response.type("text/plain").send("Telegram Mini App boilerplate ready");
-});
-
 router.get("/health", (_request, response) => {
   response.json({
     status: "ok",
@@ -318,6 +321,10 @@ router.get("/api/services", async (_request, response) => {
     return;
   }
 
+  if (process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL) {
+    return response.json(demoServices);
+  }
+
   try {
     const result = await queryDatabase(
       "SELECT * FROM services WHERE is_active = TRUE ORDER BY sort_order, id",
@@ -334,6 +341,10 @@ router.get("/api/services", async (_request, response) => {
 router.get("/api/working-hours", async (_request, response) => {
   if (!validateOptionalInitDataHeader(_request, response)) {
     return;
+  }
+
+  if (process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL) {
+    return response.json(demoWorkingHours);
   }
 
   try {
@@ -353,13 +364,16 @@ router.get("/api/my-bookings", async (request, response) => {
   const validation = validateInitData(request.query.initDataRaw);
   // Демо-режим: показываем записи гостя, созданные из браузера (только при DEMO_MODE=1).
   const demoIdentity =
-    process.env.DEMO_MODE === "1"
+    process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL
       ? { userId: 1000000001, firstName: "Гость (демо)" }
       : null;
   if (!validation.valid && !demoIdentity) {
     return response.status(403).json({ error: "Invalid signature" });
   }
   const viewerId = validation.valid ? validation.userId : demoIdentity.userId;
+  if (process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL) {
+    return response.json(getDemoBookings(viewerId));
+  }
 
   try {
     const result = await queryDatabase(
@@ -386,6 +400,14 @@ router.get("/api/slots", async (request, response) => {
   const serviceId = parsePositiveInteger(request.query.service_id);
   if (!date || serviceId === null) {
     return response.status(400).json({ error: "Invalid request" });
+  }
+
+  if (process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL) {
+    const slots = getDemoSlots(date.value, serviceId);
+    if (!demoServices.some((service) => service.id === serviceId)) {
+      return response.status(404).json({ error: "Service not found" });
+    }
+    return response.json(slots);
   }
 
   try {
@@ -489,12 +511,13 @@ router.post("/api/bookings", async (request, response) => {
   }
 
   // Демо-режим: запись из браузера без подписи Telegram (только при DEMO_MODE=1).
-  const demoMode = process.env.DEMO_MODE === "1";
+  const demoMode = process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL;
   if (!validation.valid && !demoMode) {
     return response.status(403).json({ error: "Invalid signature" });
   }
+  const localDemoFallback = demoMode && !process.env.DATABASE_URL;
   const identity = validation.valid
-    ? { userId: validation.userId, firstName: validation.firstName, demo: false }
+    ? { userId: validation.userId, firstName: validation.firstName, demo: localDemoFallback }
     : { userId: 1000000001, firstName: "Гость (демо)", demo: true };
 
   const serviceId = parsePositiveInteger(request.body?.service_id);
@@ -510,6 +533,29 @@ router.post("/api/bookings", async (request, response) => {
   }
   if (startsAt.getTime() <= Date.now()) {
     return response.status(422).json({ error: "Booking time is in the past" });
+  }
+  if (localDemoFallback) {
+    if (!demoServices.some((service) => service.id === serviceId)) {
+      return response.status(404).json({ error: "Service not found" });
+    }
+    const date = formatDateKey(getMoscowDateTimeParts(startsAt));
+    const available = getDemoSlots(date, serviceId).some(
+      (slot) => slot.starts_at === startsAt.toISOString(),
+    );
+    if (!available) {
+      return response.status(409).json({ error: "Slot already taken" });
+    }
+    const booking = createDemoBooking({
+      userId: identity.userId,
+      firstName: identity.firstName,
+      serviceId,
+      startsAt,
+      comment,
+    });
+    if (!booking) {
+      return response.status(409).json({ error: "Slot already taken" });
+    }
+    return response.status(201).json(booking);
   }
   try {
     const serviceResult = await queryDatabase(
@@ -705,25 +751,54 @@ router.get("/api/brand", (_request, response) => {
     greeting: process.env.BRAND_GREETING || "Привет! Выберите действие:",
     aboutButton: process.env.BRAND_ABOUT_BTN || "ℹ️ О мастере",
     aboutText: process.env.BRAND_ABOUT_TEXT || "Демо мастера: здесь можно узнать об услугах и записаться.",
+    demoMode: process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL,
+    assistantReady:
+      process.env.AI_PROVIDER?.trim().toLowerCase() === "gigachat" &&
+      Boolean(process.env.GIGACHAT_AUTH_KEY?.trim()),
   });
 });
 // POST /api/assistant — клиентский AI-помощник (mock сегодня).
 // Подпись обязательна: контекст строим из ЛИЧНЫХ данных клиента из initData.
 router.post("/api/assistant", async (request, response) => {
-  console.log("ASSISTANT DIAG:", {
-    header: Boolean(request.get("X-Telegram-Init-Data")),
-    body: Boolean(request.body?.initDataRaw),
-    query: Boolean(request.query?.initDataRaw),
-  });
   const validation = validateInitData(
     request.get("X-Telegram-Init-Data") ??
       request.body?.initDataRaw ??
       request.query?.initDataRaw,
   );
   // Демо-режим: помощник отвечает гостю из браузера (только при DEMO_MODE=1).
-  const demoGuest = process.env.DEMO_MODE === "1" && !validation.valid;
+  const demoGuest =
+    process.env.DEMO_MODE === "1" && !process.env.DATABASE_URL && !validation.valid;
   if (!validation.valid && !demoGuest) {
     return response.status(403).json({ error: "Invalid signature" });
+  }
+  if (demoGuest && !process.env.DATABASE_URL) {
+    const question = request.body?.question;
+    if (question !== undefined && (typeof question !== "string" || question.length > 500)) {
+      return response.status(400).json({ error: "Invalid question" });
+    }
+    const result = await askAssistant({
+      nextBooking: null,
+      services: demoServices.map((service) => ({
+        id: service.id,
+        name: service.name,
+        price: Number(service.price),
+        durationMinutes: service.duration_minutes,
+        minutes: service.duration_minutes,
+      })),
+      question: typeof question === "string" ? question.trim() : undefined,
+    });
+    if (result.provider === "gigachat") {
+      return response.json(result);
+    }
+    const aiConfigured =
+      process.env.AI_PROVIDER?.trim().toLowerCase() === "gigachat" &&
+      Boolean(process.env.GIGACHAT_AUTH_KEY?.trim());
+    return response.json({
+      provider: "setup-required",
+      answer: aiConfigured
+        ? "ИИ-помощник пока не может подключиться к провайдеру. Проверьте настройки подключения и повторите попытку. Базу услуг и запись можно посмотреть в каталоге."
+        : "В этом демо помощник ещё не подключён к ИИ и не настроен под ваш салон. Чтобы он отвечал клиентам, подключите ИИ и настройте его под ваш бренд и каталог услуг. Пока можно выбрать услугу и записаться прямо в каталоге.",
+    });
   }
   // ДЕМО-ОТВЕТ: по фактам, без выдумок. Реальный AI включается отдельно (AI_PROVIDER=gigachat).
   if (demoGuest) {

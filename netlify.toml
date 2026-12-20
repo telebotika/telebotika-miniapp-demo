@@ -5,6 +5,7 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  DEMO_MODE = "1"
 
 [functions]
   external_node_modules = ["express","pg","serverless-http"]
