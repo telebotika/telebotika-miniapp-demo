@@ -25,6 +25,9 @@ app.use("/bot", botRoutes);
 app.use("/miniapp", miniappRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api", miniappApiRoutes);
+app.get("/", (_request, response) => {
+  response.sendFile(path.join(currentDirectory, "public", "miniapp.html"));
+});
 app.use(systemRoutes);
 app.get("/favicon.ico", (_request, response) => {
   response.status(204).end();

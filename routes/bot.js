@@ -39,7 +39,6 @@ router.post("/webhook", async (request, response) => {
   const shouldShowMenu =
     message?.text === "/start" || callbackQuery?.data === "menu";
   const shouldShowAbout = callbackQuery?.data === "about";
-  console.log("DEBUG about:", JSON.stringify({ data: callbackQuery?.data, hasMsg: !!callbackQuery?.message, chatId: callbackQuery?.message?.chat?.id, msgId: callbackQuery?.message?.message_id, inlineId: callbackQuery?.inline_message_id, fromId: callbackQuery?.from?.id }));
   // Голос (Модуль 6.5): голосовое -> STT -> ассистент -> голосовой пузырь + текстовый дубль.
   // Стоит ДО раннего return: иначе голосовое считается "не меню и не about" и молча теряется.
   if (message?.voice) {

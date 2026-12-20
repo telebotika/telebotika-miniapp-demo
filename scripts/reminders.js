@@ -5,6 +5,7 @@
 import pg from "pg";
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const MASTER_TIME_ZONE = "Europe/Moscow";
 
 // === НАСТРОЙКИ ОКОН ===
 // В ПРОДЕ здесь должны быть узкие окна: 24h -> {min:23,max:25}, 2h -> {min:1,max:3}.
@@ -96,11 +97,11 @@ async function main() {
         // строка есть и status='failed', attempts<MAX — это retry, увеличиваем счётчик
         await pool.query(
           `UPDATE reminder_log
-           SET status=$3, attempts=attempts+1, last_error=$4,
-               sent_at=CASE WHEN $3='sent' THEN NOW() ELSE sent_at END,
+           SET status=$2, attempts=attempts+1, last_error=$3,
+               sent_at=CASE WHEN $2='sent' THEN NOW() ELSE sent_at END,
                updated_at=NOW()
            WHERE id=$1`,
-          [row.id, bk.booking_id, ok ? "sent" : "failed",
+          [row.id, ok ? "sent" : "failed",
            ok ? null : "telegram send failed"]
         );
         ok ? retried++ : failedNow++;

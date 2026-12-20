@@ -59,7 +59,11 @@ router.post("/init", async (request, response) => {
     const paymentId = created.rows[0].id;
     const token = providerToken(paymentId);
     if (!token) return response.status(500).json({ error: "Payment secret is not configured" });
-    const origin = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+    const origin =
+      process.env.APP_BASE_URL?.replace(/\/+$/, "") ||
+      (process.env.REPLIT_DEV_DOMAIN
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+        : `${request.protocol}://${request.get("host")}`);
     return response.json({
       payment_id: paymentId,
       confirmation_url: `${origin}/api/payments/mock-pay/${paymentId}?token=${token}`,

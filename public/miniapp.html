@@ -3,29 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f8f5ef" />
     <title id="page-title">Запись к мастеру</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script>
-      window.onerror = function(msg, url, lineNo, columnNo, error) {
-        console.error("GLOBAL ERROR:", msg, "at", url, "line", lineNo, "col", columnNo);
-        alert("JS Error detected!\n\n" + msg + "\nLine: " + lineNo);
-        return false;
-      };
-    </script>
     <style>
       :root {
-        color-scheme: light dark;
-        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        color: var(--tg-theme-text-color, #17212b);
-        background: var(--tg-theme-bg-color, #f3f5f7);
-        --panel: var(--tg-theme-secondary-bg-color, #ffffff);
-        --hint: var(--tg-theme-hint-color, #707579);
-        --line: var(--tg-theme-section-separator-color, rgba(90, 105, 120, 0.16));
-        --accent: var(--tg-theme-button-color, #2481cc);
-        --accent-text: var(--tg-theme-button-text-color, #ffffff);
-        --link: var(--tg-theme-link-color, #2481cc);
-        --danger: #c23c3c;
+        color-scheme: light;
+        font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+        color: #292822;
+        background: #f8f5ef;
+        --panel: #fffefa;
+        --hint: #817b71;
+        --line: #e8e1d8;
+        --accent: #566b5b;
+        --accent-text: #fffefa;
+        --link: #566b5b;
+        --danger: #a64e43;
+        --surface-soft: #f0ebe2;
+        --rose: #b8877c;
       }
 
       * {
@@ -35,8 +30,8 @@
       body {
         min-height: 100vh;
         margin: 0;
-        background: var(--tg-theme-bg-color, #f3f5f7);
-        color: var(--tg-theme-text-color, #17212b);
+        background: #f8f5ef;
+        color: #292822;
       }
 
       button,
@@ -136,7 +131,7 @@
       .button-secondary {
         border: 1px solid var(--line);
         background: var(--panel);
-        color: var(--tg-theme-text-color, #17212b);
+        color: #292822;
       }
 
       .button-small {
@@ -264,8 +259,8 @@
 
       .date-option,
       .slot-option {
-        min-height: 70px;
-        padding: 12px;
+        min-height: 64px;
+        padding: 11px;
         border: 1px solid var(--line);
         border-radius: 15px;
         background: var(--panel);
@@ -395,6 +390,195 @@
         text-align: center;
       }
 
+      .assistant-panel {
+        margin-top: 22px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 17px;
+        background: var(--panel);
+      }
+
+      .assistant-panel h2 {
+        margin-bottom: 4px;
+        font-size: 1.08rem;
+      }
+
+      .assistant-panel .subheading {
+        margin-bottom: 8px;
+      }
+
+      .assistant-panel .button {
+        min-width: 104px;
+      }
+
+      .eyebrow {
+        color: var(--rose);
+        letter-spacing: 0.12em;
+      }
+
+      h1, h2, h3 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+      }
+
+      .topbar {
+        margin-bottom: 26px;
+      }
+
+      .topbar-actions {
+        display: grid;
+        flex: 0 0 auto;
+        gap: 7px;
+      }
+
+      .topbar-actions .button {
+        min-height: 38px;
+        padding: 7px 10px;
+        font-size: 0.78rem;
+      }
+
+      #open-demo-master {
+        border-color: #dce4db;
+        background: #edf1eb;
+        color: #435747;
+      }
+
+      .topbar h1 {
+        font-size: clamp(1.8rem, 7vw, 2.45rem);
+      }
+
+      .button {
+        border-radius: 999px;
+      }
+
+      .button-secondary {
+        background: transparent;
+      }
+
+      .service-card, .booking-card, .selected-service, .summary-card,
+      .assistant-panel, .success-panel, .stat-card {
+        border-color: #e9e2d9;
+        border-radius: 20px;
+        box-shadow: 0 7px 24px rgba(60, 49, 35, 0.035);
+      }
+
+      .service-card {
+        padding: 19px;
+        transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+      }
+
+      .service-card:hover {
+        border-color: #aab6a9;
+        box-shadow: 0 10px 26px rgba(60, 49, 35, 0.08);
+        transform: translateY(-1px);
+      }
+
+      .service-title {
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
+
+      .service-price {
+        color: var(--accent);
+      }
+
+      .section-heading h2 {
+        font-size: 1.55rem;
+      }
+
+      .curation-section {
+        margin-top: 34px;
+      }
+
+      .section-kicker {
+        margin: 0 0 7px;
+        color: var(--rose);
+        font-size: 0.7rem;
+        font-weight: 750;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+
+      .design-grid, .masters-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .design-card {
+        overflow: hidden;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--panel);
+        text-align: left;
+        cursor: pointer;
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .design-card:hover { transform: translateY(-2px); }
+
+      .design-card[aria-pressed="true"] {
+        border: 2px solid var(--accent);
+        box-shadow: 0 0 0 3px rgba(86, 107, 91, 0.13);
+      }
+
+      .design-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 0.86;
+        object-fit: cover;
+      }
+
+      .design-copy { display: block; padding: 12px; }
+      .design-name { display: block; font-weight: 700; font-size: 0.9rem; }
+      .design-caption { display: block; margin-top: 4px; color: var(--hint); font-size: 0.78rem; line-height: 1.4; }
+      .design-choice { display: block; margin-top: 9px; color: var(--accent); font-size: 0.76rem; font-weight: 700; }
+
+      .masters-grid { gap: 14px; }
+      .master-card {
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--panel);
+      }
+      .master-card img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 0.82;
+        object-fit: cover;
+      }
+      .master-copy { padding: 13px; }
+      .master-name { margin: 0 0 3px; font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; }
+      .master-role { margin: 0; color: var(--hint); font-size: 0.8rem; }
+      .master-note { margin: 8px 0 0; color: var(--accent); font-size: 0.76rem; }
+
+      .curation-note {
+        margin: 10px 0 0;
+        color: var(--hint);
+        font-size: 0.78rem;
+        line-height: 1.5;
+      }
+
+      .date-option, .slot-option, textarea, #assistant-q {
+        border-color: #e4ddd3;
+        border-radius: 14px;
+        background: var(--panel);
+      }
+
+      .date-option:focus-visible, .slot-option:focus-visible, .design-card:focus-visible {
+        outline: 3px solid rgba(86, 107, 91, 0.35);
+        outline-offset: 2px;
+      }
+
+      .notice {
+        border-radius: 16px;
+        background: #fffefa;
+      }
+
       @media (max-width: 420px) {
         .app-shell {
           padding-right: 13px;
@@ -431,6 +615,15 @@
         background: var(--panel);
       }
 
+      .stat-card--primary {
+        border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+        background: color-mix(in srgb, var(--accent) 7%, var(--panel));
+      }
+
+      .stat-card--primary .stat-value {
+        font-size: 1.5rem;
+      }
+
       .stat-label {
         margin: 0 0 4px;
         color: var(--hint);
@@ -465,7 +658,7 @@
 
       .bar-row {
         display: grid;
-        grid-template-columns: 64px 1fr 48px;
+        grid-template-columns: 64px minmax(0, 1fr) 72px;
         align-items: center;
         gap: 10px;
         margin-bottom: 6px;
@@ -487,6 +680,7 @@
 
       .bar-value {
         text-align: right;
+        white-space: nowrap;
         color: var(--hint);
       }
     </style>
@@ -499,9 +693,10 @@
           <h1>Запись онлайн</h1>
           <p id="greeting" class="greeting" aria-live="polite">Проверяем Telegram…</p>
         </div>
-        <button id="open-bookings" class="button button-secondary button-small" type="button">
-          Мои записи
-        </button>
+        <div class="topbar-actions">
+          <button id="open-bookings" class="button button-secondary button-small" type="button">Мои записи</button>
+          <button id="open-demo-master" class="button button-small" type="button" hidden>Кабинет мастера</button>
+        </div>
       </header>
 
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
@@ -514,6 +709,62 @@
         <div id="services-list" class="service-list">
           <p class="muted">Загружаем услуги…</p>
         </div>
+
+        <section class="curation-section" aria-labelledby="design-heading">
+          <div class="section-heading">
+            <p class="section-kicker">Индивидуальный образ</p>
+            <h2 id="design-heading">Выберите настроение</h2>
+            <p class="subheading">Понравившийся дизайн сохраним в пожеланиях к записи</p>
+          </div>
+          <div class="design-grid">
+            <button class="design-card" type="button" data-design="Нюдовый минимализм" aria-pressed="false">
+              <img src="/images/nail-art-minimal.jpg" alt="Нюдовый маникюр с тонкими золотыми кончиками" loading="lazy">
+              <span class="design-copy"><span class="design-name">Тихая роскошь</span><span class="design-caption">Полупрозрачный нюд и тонкий золотой акцент</span><span class="design-choice">Выбрать этот образ</span></span>
+            </button>
+            <button class="design-card" type="button" data-design="Романтичный цветочный дизайн" aria-pressed="false">
+              <img src="/images/nail-art-rose.jpg" alt="Пыльно-розовый маникюр с тонким цветочным рисунком" loading="lazy">
+              <span class="design-copy"><span class="design-name">Цветочный акцент</span><span class="design-caption">Пыльная роза и деликатная ручная роспись</span><span class="design-choice">Выбрать этот образ</span></span>
+            </button>
+            <button class="design-card" type="button" data-design="Классический молочный нюд" aria-pressed="false">
+              <img src="/images/nail-art-classic.jpg" alt="Классический глянцевый нюдовый маникюр" loading="lazy">
+              <span class="design-copy"><span class="design-name">Молочный нюд</span><span class="design-caption">Чистый оттенок, который подходит ко всему</span><span class="design-choice">Выбрать этот образ</span></span>
+            </button>
+          </div>
+          <p class="curation-note">Это референсы для вдохновения — мастер уточнит детали и возможность выполнения перед визитом.</p>
+        </section>
+
+        <section class="curation-section" aria-labelledby="masters-heading">
+          <div class="section-heading">
+            <p class="section-kicker">Знакомство</p>
+            <h2 id="masters-heading">Наши мастера</h2>
+            <p class="subheading">Внимание к деталям и бережный подход</p>
+          </div>
+          <div class="masters-grid">
+            <article class="master-card">
+              <img src="/images/master-portrait-anna.jpg" alt="Портрет мастера Анны в светлой студии" loading="lazy">
+              <div class="master-copy"><h3 class="master-name">Анна</h3><p class="master-role">Мастер маникюра</p><p class="master-note">Классика · нюд · аккуратный уход</p></div>
+            </article>
+            <article class="master-card">
+              <img src="/images/master-portrait-maria.jpg" alt="Портрет мастера Марии в светлой студии" loading="lazy">
+              <div class="master-copy"><h3 class="master-name">Мария</h3><p class="master-role">Мастер маникюра</p><p class="master-note">Покрытие · цветочные детали · дизайн</p></div>
+            </article>
+          </div>
+          <p class="curation-note">Фотографии и имена — демонстрационный контент. Замените их на реальные фото команды перед публикацией.</p>
+        </section>
+
+        <aside class="assistant-panel" aria-labelledby="assistant-title">
+          <h2 id="assistant-title">Помощник</h2>
+          <p id="assistant-description" class="subheading">Подключите ИИ и настройте ответы для вашего салона</p>
+          <input
+            id="assistant-q"
+            type="text"
+            maxlength="500"
+            placeholder="Ваш вопрос…"
+            aria-label="Вопрос помощнику"
+          >
+          <button id="assistant-btn" class="button button-secondary button-small" type="button">Проверить настройку</button>
+          <p id="assistant-answer" class="muted" aria-live="polite"></p>
+        </aside>
       </section>
 
       <section id="screen-dates" class="screen" hidden>
@@ -568,12 +819,13 @@
         <div id="bookings-list" class="booking-list"></div>
       </section>
       <section id="screen-admin" class="screen" hidden>
+        <button id="admin-client-demo" class="back-button" type="button">← В клиентское демо</button>
         <div class="section-heading">
           <h2>Журнал салона</h2>
           <p id="admin-count" class="subheading"></p>
         </div>
         <div class="period-row">
-          <button id="admin-analytics" class="button button-small" type="button">📊 Аналитика салона</button>
+          <button id="admin-analytics" class="button button-small" type="button">Аналитика салона</button>
           <button id="admin-export" class="button button-secondary button-small" type="button">Скачать базу клиентов (CSV)</button>
         </div>
         <div id="admin-list" class="booking-list"></div>
@@ -602,18 +854,6 @@
         </div>
         <div id="analytics-hours"></div>
       </section>
-      <section class="card" style="margin:12px;padding:12px">
-        <h2>💬 Помощник</h2>
-        <input
-          id="assistant-q"
-          type="text"
-          maxlength="500"
-          placeholder="Вопрос помощнику…"
-          aria-label="Вопрос помощнику"
-        >
-        <button id="assistant-btn" type="button">Спросить</button>
-        <p id="assistant-answer" class="muted"></p>
-      </section>
     </main>
 
     <script>
@@ -625,6 +865,7 @@
         selectedDate: null,
         slots: [],
         selectedSlot: null,
+        selectedDesign: null,
       };
 
       const datePartsFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -745,6 +986,17 @@
           const response = await fetch("/api/brand");
           if (!response.ok) throw new Error("brand unavailable");
           const brand = await readJson(response);
+          const demoMasterButton = document.getElementById("open-demo-master");
+          if (demoMasterButton && brand.demoMode === true) {
+            demoMasterButton.hidden = false;
+            demoMasterButton.textContent = isDemoMaster() ? "К клиентскому демо" : "Кабинет мастера";
+          }
+          const assistantDescription = document.getElementById("assistant-description");
+          const assistantButton = document.getElementById("assistant-btn");
+          if (brand.assistantReady === true) {
+            if (assistantDescription) assistantDescription.textContent = "Задайте вопрос об услугах и записи";
+            if (assistantButton) assistantButton.textContent = "Спросить";
+          }
 
           // Подставляем бренд в DOM элементы по их id/class
           const titleEl = document.querySelector("title");
@@ -971,6 +1223,12 @@
             price.className = "muted";
             price.textContent = `${money(state.selectedService.price)} · ${state.selectedService.duration_minutes} мин`;
             summary.append(service, when, price);
+            if (state.selectedDesign) {
+              const design = document.createElement("span");
+              design.className = "muted";
+              design.textContent = `Пожелание к дизайну: ${state.selectedDesign}`;
+              summary.append(design);
+            }
             setNotice();
             showScreen("confirm");
           });
@@ -993,8 +1251,12 @@
           starts_at: state.selectedSlot.starts_at,
         };
         const comment = document.getElementById("booking-comment").value.trim();
-        if (comment) {
-          payload.comment = comment;
+        const bookingNotes = [
+          state.selectedDesign ? `Предпочтение по дизайну: ${state.selectedDesign}` : "",
+          comment,
+        ].filter(Boolean);
+        if (bookingNotes.length) {
+          payload.comment = bookingNotes.join("\n");
         }
 
         try {
@@ -1075,6 +1337,11 @@
           const status = document.createElement("p");
           status.textContent = statusLabels[booking.status] ?? booking.status;
           card.append(title, when, price, status);
+          if (booking.comment) {
+            const note = document.createElement("p");
+            note.textContent = `Пожелание: ${booking.comment}`;
+            card.append(note);
+          }
           list.append(card);
         }
       }
@@ -1114,6 +1381,39 @@
         return new URLSearchParams(window.location.search).get("master") === "1";
       }
 
+      async function toggleDemoMaster() {
+        const url = new URL(window.location.href);
+        const button = document.getElementById("open-demo-master");
+        if (isDemoMaster()) {
+          url.searchParams.delete("master");
+          window.history.replaceState({}, "", url);
+          button.textContent = "Кабинет мастера";
+          setNotice();
+          showScreen("catalog");
+          return;
+        }
+
+        url.searchParams.set("master", "1");
+        window.history.replaceState({}, "", url);
+        button.disabled = true;
+        button.textContent = "Открываем…";
+        try {
+          const rows = await probeAdmin();
+          if (rows === null) throw new Error("Не удалось открыть демо-журнал.");
+          renderAdminFeed(rows);
+          button.textContent = "К клиентскому демо";
+          setNotice();
+          showScreen("admin");
+        } catch (error) {
+          url.searchParams.delete("master");
+          window.history.replaceState({}, "", url);
+          button.textContent = "Кабинет мастера";
+          setNotice(error.message, "error");
+        } finally {
+          button.disabled = false;
+        }
+      }
+
       async function probeAdmin() {
         const initDataRaw = currentInitDataRaw();
         const demoMaster = isDemoMaster();
@@ -1137,7 +1437,7 @@
       // чтобы двойной клик не отправил два POST подряд.
       async function adminAction(bookingId, action, buttons) {
         const initDataRaw = currentInitDataRaw();
-        if (!initDataRaw) {
+        if (!initDataRaw && !isDemoMaster()) {
           setNotice("Нет Telegram-подписи. Откройте журнал через кнопку бота.", "error");
           return;
         }
@@ -1321,8 +1621,22 @@
         setNotice();
         showScreen("times");
       });
+      document.querySelectorAll(".design-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          state.selectedDesign = card.dataset.design;
+          document.querySelectorAll(".design-card").forEach((option) => {
+            const selected = option === card;
+            option.setAttribute("aria-pressed", String(selected));
+            option.querySelector(".design-choice").textContent = selected
+              ? "Выбрано ✓"
+              : "Выбрать этот образ";
+          });
+        });
+      });
       document.getElementById("submit-booking").addEventListener("click", submitBooking);
       document.getElementById("open-bookings").addEventListener("click", loadMyBookings);
+      document.getElementById("open-demo-master").addEventListener("click", toggleDemoMaster);
+      document.getElementById("admin-client-demo").addEventListener("click", toggleDemoMaster);
       document.getElementById("admin-export").addEventListener("click", downloadAdminCsv);
       document.getElementById("admin-analytics").addEventListener("click", () => loadAnalytics(analyticsState.period));
       document.getElementById("analytics-back").addEventListener("click", () => showScreen("admin"));
@@ -1340,11 +1654,11 @@
       });
 
       // ===== Аналитика салона =====
-      const analyticsState = { period: "30", loaded: false };
+      const analyticsState = { period: "30" };
 
-      function statCard(label, value, hint) {
+      function statCard(label, value, hint, primary = false) {
         const card = document.createElement("div");
-        card.className = "stat-card";
+        card.className = primary ? "stat-card stat-card--primary" : "stat-card";
         const l = document.createElement("p");
         l.className = "stat-label";
         l.textContent = label;
@@ -1405,7 +1719,7 @@
 
         const stats = document.getElementById("analytics-stats");
         stats.replaceChildren(
-          statCard("Выручка состоявшихся", money(s.revenue_done), `${s.completed} визит(ов)`),
+          statCard("Выручка состоявшихся", money(s.revenue_done), `${s.completed} визит(ов)`, true),
           statCard("Подтверждено впереди", money(s.revenue_confirmed), `${s.confirmed} записей`),
           statCard("Ждут подтверждения", money(s.revenue_pending), `${s.pending} записей`),
           statCard("Средний чек", s.completed > 0 ? money(s.avg_check) : "—", s.completed > 0 ? "по состоявшимся" : "пока нет визитов"),
@@ -1475,7 +1789,6 @@
           }
           if (!response.ok) throw new Error("Не удалось загрузить аналитику.");
           renderAnalytics(await readJson(response));
-          analyticsState.loaded = true;
         } catch (error) {
           container.replaceChildren(emptyState(error.message || "Не удалось загрузить аналитику."));
         }
@@ -1532,6 +1845,8 @@
         var out = document.getElementById("assistant-answer");
         if (!btn) return;
         btn.addEventListener("click", async function () {
+          if (btn.disabled) return;
+          btn.disabled = true;
           out.textContent = "Думаю…";
           try {
             var payload = { initDataRaw: currentInitDataRaw() };
@@ -1543,9 +1858,11 @@
               body: JSON.stringify(payload),
             });
             var data = await r.json();
-            out.textContent = r.ok ? data.answer : "Не удалось ответить: " + r.status;
-          } catch (e) {
+            out.textContent = r.ok && data?.answer ? data.answer : "Не удалось ответить. Попробуйте ещё раз.";
+          } catch {
             out.textContent = "Помощник недоступен.";
+          } finally {
+            btn.disabled = false;
           }
         });
       })();
